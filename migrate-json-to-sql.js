@@ -29,11 +29,16 @@ async function migrate() {
     );
   `);
 
-  const booksResult = await pool.request().query("SELECT COUNT(*) AS Count FROM dbo.Books");
+  const booksResult = await pool
+    .request()
+    .query("SELECT COUNT(*) AS Count FROM dbo.Books");
   if (booksResult.recordset[0].Count === 0) {
-    const books = JSON.parse(await fs.readFile(path.join(__dirname, "data", "books.json"), "utf8"));
+    const books = JSON.parse(
+      await fs.readFile(path.join(__dirname, "data", "books.json"), "utf8"),
+    );
     for (const book of books) {
-      await pool.request()
+      await pool
+        .request()
         .input("Id", sql.NVarChar(36), book.id)
         .input("Title", sql.NVarChar(120), book.title)
         .input("Author", sql.NVarChar(100), book.author)
@@ -44,8 +49,7 @@ async function migrate() {
         .input("Copies", sql.Int, book.copies)
         .input("Isbn", sql.NVarChar(20), book.isbn)
         .input("Cover", sql.NVarChar(30), book.cover)
-        .input("Initials", sql.NVarChar(10), book.initials)
-        .query(`
+        .input("Initials", sql.NVarChar(10), book.initials).query(`
           INSERT INTO dbo.Books
             (Id, Title, Author, CallNumber, Format, Department, Status, Copies, Isbn, Cover, Initials)
           VALUES
@@ -54,15 +58,25 @@ async function migrate() {
     }
   }
 
-  const categoriesResult = await pool.request().query("SELECT COUNT(*) AS Count FROM dbo.Categories");
+  const categoriesResult = await pool
+    .request()
+    .query("SELECT COUNT(*) AS Count FROM dbo.Categories");
   if (categoriesResult.recordset[0].Count === 0) {
-    const categories = JSON.parse(await fs.readFile(path.join(__dirname, "data", "categories.json"), "utf8"));
+    const categories = JSON.parse(
+      await fs.readFile(
+        path.join(__dirname, "data", "categories.json"),
+        "utf8",
+      ),
+    );
     for (const category of categories) {
-      await pool.request()
+      await pool
+        .request()
         .input("Id", sql.NVarChar(36), category.id)
         .input("Type", sql.NVarChar(10), category.type)
         .input("Name", sql.NVarChar(80), category.name)
-        .query("INSERT INTO dbo.Categories (Id, [Type], Name) VALUES (@Id, @Type, @Name)");
+        .query(
+          "INSERT INTO dbo.Categories (Id, [Type], Name) VALUES (@Id, @Type, @Name)",
+        );
     }
   }
 

@@ -9,9 +9,16 @@ const departments = new Set([
   "អក្សរសាស្ត្រខ្មែរ",
   "កំណាព្យខ្មែរ",
   "រឿងព្រេងខ្មែរ",
-  "ប្រវត្តិសាស្ត្រ"
+  "ប្រវត្តិសាស្ត្រ",
 ]);
-const covers = ["cover-sand", "cover-blue", "cover-rust", "cover-olive", "cover-plum", "cover-slate"];
+const covers = [
+  "cover-sand",
+  "cover-blue",
+  "cover-rust",
+  "cover-olive",
+  "cover-plum",
+  "cover-slate",
+];
 
 class Book {
   static validate(input) {
@@ -23,7 +30,7 @@ class Book {
       ["title", 120],
       ["author", 100],
       ["callNumber", 30],
-      ["isbn", 20]
+      ["isbn", 20],
     ];
     const value = {};
 
@@ -47,7 +54,11 @@ class Book {
     if (!departments.has(input.department)) {
       return { error: "Choose a supported department." };
     }
-    if (!Number.isInteger(input.copies) || input.copies < 0 || input.copies > 999) {
+    if (
+      !Number.isInteger(input.copies) ||
+      input.copies < 0 ||
+      input.copies > 999
+    ) {
       return { error: "Copies must be a whole number between 0 and 999." };
     }
 
@@ -56,8 +67,8 @@ class Book {
         ...value,
         format: input.format,
         department: input.department,
-        copies: input.copies
-      }
+        copies: input.copies,
+      },
     };
   }
 
@@ -67,9 +78,19 @@ class Book {
       id: randomUUID(),
       title,
       ...details,
-      status: details.copies === 0 ? "On loan" : details.copies === 1 ? "Low stock" : "Available",
+      status:
+        details.copies === 0
+          ? "On loan"
+          : details.copies === 1
+            ? "Low stock"
+            : "Available",
       cover: covers[sequence % covers.length],
-      initials: title.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()
+      initials: title
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase(),
     };
   }
 
@@ -78,7 +99,8 @@ class Book {
       totalTitles: records.length,
       availableCopies: records.reduce((total, book) => total + book.copies, 0),
       onLoan: records.filter((book) => book.status === "On loan").length,
-      needsAttention: records.filter((book) => book.status === "Low stock").length
+      needsAttention: records.filter((book) => book.status === "Low stock")
+        .length,
     };
   }
 }

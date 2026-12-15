@@ -15,14 +15,17 @@ async function writeJsonFile(filePath, value) {
   try {
     await fs.writeFile(temporaryFile, `${JSON.stringify(value, null, 2)}\n`, {
       encoding: "utf8",
-      flag: "wx"
+      flag: "wx",
     });
     await fs.rename(temporaryFile, filePath);
   } catch (error) {
     try {
       await fs.rm(temporaryFile, { force: true });
     } catch (cleanupError) {
-      console.error(`Could not remove temporary JSON file ${temporaryFile}:`, cleanupError);
+      console.error(
+        `Could not remove temporary JSON file ${temporaryFile}:`,
+        cleanupError,
+      );
     }
     throw error;
   }

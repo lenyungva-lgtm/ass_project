@@ -25,7 +25,10 @@ function createBookRepository(booksFile) {
       books = nextBooks;
       return book;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 
@@ -40,24 +43,30 @@ function createBookRepository(booksFile) {
       const updated = {
         ...existing,
         ...validatedBook,
-        status: validatedBook.copies === 0
-          ? "On loan"
-          : validatedBook.copies === 1
-            ? "Low stock"
-            : "Available",
+        status:
+          validatedBook.copies === 0
+            ? "On loan"
+            : validatedBook.copies === 1
+              ? "Low stock"
+              : "Available",
         initials: validatedBook.title
           .split(/\s+/)
           .slice(0, 2)
           .map((part) => part[0])
           .join("")
-          .toUpperCase()
+          .toUpperCase(),
       };
-      const nextBooks = books.map((book, bookIndex) => bookIndex === index ? updated : book);
+      const nextBooks = books.map((book, bookIndex) =>
+        bookIndex === index ? updated : book,
+      );
       await writeJsonFile(booksFile, nextBooks);
       books = nextBooks;
       return updated;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 
@@ -74,7 +83,10 @@ function createBookRepository(booksFile) {
       books = nextBooks;
       return deleted;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 

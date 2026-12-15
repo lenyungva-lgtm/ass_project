@@ -13,14 +13,17 @@ function createResponse() {
     json(body) {
       this.body = body;
       return this;
-    }
+    },
   };
 }
 
 test("category controller filters and validates category requests", async () => {
   const categories = [{ id: "folder-1", type: "folder", name: "Research" }];
   const controller = createCategoryController({
-    getAll: (type) => type ? categories.filter((category) => category.type === type) : categories
+    getAll: (type) =>
+      type
+        ? categories.filter((category) => category.type === type)
+        : categories,
   });
   const response = createResponse();
 
@@ -35,7 +38,7 @@ test("category controller filters and validates category requests", async () => 
 test("category controller creates, updates, and deletes categories", async () => {
   let category = null;
   const controller = createCategoryController({
-    getAll: () => category ? [category] : [],
+    getAll: () => (category ? [category] : []),
     async add(value) {
       category = { id: "category-1", ...value };
       return category;
@@ -50,7 +53,7 @@ test("category controller creates, updates, and deletes categories", async () =>
       const deleted = category;
       category = null;
       return deleted;
-    }
+    },
   });
   const body = { type: "file", name: "Reports" };
 
@@ -59,14 +62,23 @@ test("category controller creates, updates, and deletes categories", async () =>
   assert.equal(createdResponse.statusCode, 201);
 
   const updatedResponse = createResponse();
-  await controller.updateCategory({ params: { id: "category-1" }, body: { ...body, name: "Archive" } }, updatedResponse);
+  await controller.updateCategory(
+    { params: { id: "category-1" }, body: { ...body, name: "Archive" } },
+    updatedResponse,
+  );
   assert.equal(updatedResponse.body.category.name, "Archive");
 
   const deletedResponse = createResponse();
-  await controller.deleteCategory({ params: { id: "category-1" } }, deletedResponse);
+  await controller.deleteCategory(
+    { params: { id: "category-1" } },
+    deletedResponse,
+  );
   assert.equal(deletedResponse.body.deleted.name, "Archive");
 
   const missingResponse = createResponse();
-  await controller.deleteCategory({ params: { id: "missing" } }, missingResponse);
+  await controller.deleteCategory(
+    { params: { id: "missing" } },
+    missingResponse,
+  );
   assert.equal(missingResponse.statusCode, 404);
 });

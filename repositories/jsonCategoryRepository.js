@@ -8,13 +8,17 @@ function createCategoryRepository(categoriesFile) {
   async function initialize() {
     const storedCategories = await readJsonFile(categoriesFile);
     if (!Array.isArray(storedCategories)) {
-      throw new Error(`Category store must contain a JSON array: ${categoriesFile}`);
+      throw new Error(
+        `Category store must contain a JSON array: ${categoriesFile}`,
+      );
     }
     categories = storedCategories;
   }
 
   function getAll(type) {
-    return type ? categories.filter((category) => category.type === type) : categories;
+    return type
+      ? categories.filter((category) => category.type === type)
+      : categories;
   }
 
   function add(validatedCategory) {
@@ -25,7 +29,10 @@ function createCategoryRepository(categoriesFile) {
       categories = nextCategories;
       return category;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 
@@ -38,13 +45,16 @@ function createCategoryRepository(categoriesFile) {
 
       const updated = { ...categories[index], ...validatedCategory };
       const nextCategories = categories.map((category, categoryIndex) =>
-        categoryIndex === index ? updated : category
+        categoryIndex === index ? updated : category,
       );
       await writeJsonFile(categoriesFile, nextCategories);
       categories = nextCategories;
       return updated;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 
@@ -56,12 +66,17 @@ function createCategoryRepository(categoriesFile) {
       }
 
       const deleted = categories[index];
-      const nextCategories = categories.filter((category) => category.id !== id);
+      const nextCategories = categories.filter(
+        (category) => category.id !== id,
+      );
       await writeJsonFile(categoriesFile, nextCategories);
       categories = nextCategories;
       return deleted;
     });
-    writeQueue = result.then(() => undefined, () => undefined);
+    writeQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
     return result;
   }
 

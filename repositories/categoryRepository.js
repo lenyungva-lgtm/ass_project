@@ -6,26 +6,33 @@ function createCategoryRepository() {
 
   async function initialize() {
     const pool = await getPool();
-    const result = await pool.request().query("SELECT Id, [Type], Name FROM dbo.Categories");
+    const result = await pool
+      .request()
+      .query("SELECT Id, [Type], Name FROM dbo.Categories");
     categories = result.recordset.map((row) => ({
       id: row.Id,
       type: row.Type,
-      name: row.Name
+      name: row.Name,
     }));
   }
 
   function getAll(type) {
-    return type ? categories.filter((category) => category.type === type) : categories;
+    return type
+      ? categories.filter((category) => category.type === type)
+      : categories;
   }
 
   async function add(validatedCategory) {
     const pool = await getPool();
     const category = Category.fromValidated(validatedCategory);
-    await pool.request()
+    await pool
+      .request()
       .input("Id", sql.NVarChar(36), category.id)
       .input("Type", sql.NVarChar(10), category.type)
       .input("Name", sql.NVarChar(80), category.name)
-      .query("INSERT INTO dbo.Categories (Id, [Type], Name) VALUES (@Id, @Type, @Name)");
+      .query(
+        "INSERT INTO dbo.Categories (Id, [Type], Name) VALUES (@Id, @Type, @Name)",
+      );
     categories = [...categories, category];
     return category;
   }
@@ -38,12 +45,15 @@ function createCategoryRepository() {
 
     const updated = { ...existing, ...validatedCategory };
     const pool = await getPool();
-    await pool.request()
+    await pool
+      .request()
       .input("Id", sql.NVarChar(36), id)
       .input("Type", sql.NVarChar(10), updated.type)
       .input("Name", sql.NVarChar(80), updated.name)
       .query("UPDATE dbo.Categories SET [Type]=@Type, Name=@Name WHERE Id=@Id");
-    categories = categories.map((category) => category.id === id ? updated : category);
+    categories = categories.map((category) =>
+      category.id === id ? updated : category,
+    );
     return updated;
   }
 
@@ -54,7 +64,8 @@ function createCategoryRepository() {
     }
 
     const pool = await getPool();
-    await pool.request()
+    await pool
+      .request()
       .input("Id", sql.NVarChar(36), id)
       .query("DELETE FROM dbo.Categories WHERE Id=@Id");
     categories = categories.filter((category) => category.id !== id);

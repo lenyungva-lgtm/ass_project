@@ -7,7 +7,9 @@
     "start": "nodemon server.js",
     "dev": "nodemon server.js",
     "test": "node --test",
-    "migrate": "node migrate-json-to-sql.js"
+    "migrate": "node migrate-json-to-sql.js",
+    "format": "prettier --write \"**/*.{js,json}\" --ignore-unknown",
+    "format:check": "prettier --check \"**/*.{js,json}\" --ignore-unknown"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +21,7 @@
     "mssql": "^12.8.3"
   },
   "devDependencies": {
-    "nodemon": "^3.0.1"
+    "nodemon": "^3.0.1",
+    "prettier": "^3.10.2"
   }
 }

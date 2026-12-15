@@ -9,7 +9,7 @@ test("validates and normalizes required catalog fields", () => {
     callNumber: " QA76 .P1 ",
     format: "Paperback",
     department: "Computer Science",
-    copies: 4
+    copies: 4,
   });
 
   assert.deepEqual(result.value, {
@@ -19,15 +19,35 @@ test("validates and normalizes required catalog fields", () => {
     isbn: "",
     format: "Paperback",
     department: "Computer Science",
-    copies: 4
+    copies: 4,
   });
 });
 
-test("accepts every department used by the catalog data", () => {
-  const books = require("../data/books.json");
+test("accepts every supported department", () => {
+  const departments = [
+    "Computer Science",
+    "Literature",
+    "History",
+    "Design",
+    "អក្សរសាស្ត្រខ្មែរ",
+    "កំណាព្យខ្មែរ",
+    "រឿងព្រេងខ្មែរ",
+    "ប្រវត្តិសាស្ត្រ",
+  ];
 
-  for (const book of books) {
-    assert.equal(Book.validate(book).error, undefined, `Department should be supported: ${book.department}`);
+  for (const department of departments) {
+    assert.equal(
+      Book.validate({
+        title: "Book",
+        author: "Author",
+        callNumber: "QA1",
+        format: "Paperback",
+        department,
+        copies: 1,
+      }).error,
+      undefined,
+      `Department should be supported: ${department}`,
+    );
   }
 });
 
@@ -38,7 +58,7 @@ test("rejects unsupported formats and invalid copy counts", () => {
     callNumber: "QA1",
     format: "Paperback",
     department: "Literature",
-    copies: 1
+    copies: 1,
   };
 
   assert.match(Book.validate({ ...base, format: "Audio" }).error, /Format/);
@@ -52,7 +72,7 @@ test("builds inventory statuses and summary stats from records", () => {
     callNumber: "QA1",
     format: "Hardcover",
     department: "Design",
-    copies: 1
+    copies: 1,
   });
   const lowStockBook = Book.fromValidated(validated.value, 0);
   const onLoanBook = Book.fromValidated({ ...validated.value, copies: 0 }, 1);

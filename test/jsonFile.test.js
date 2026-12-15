@@ -6,7 +6,9 @@ const { test } = require("node:test");
 const { readJsonFile, writeJsonFile } = require("../utils/jsonFile");
 
 async function withTemporaryDirectory(run) {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "hearthside-json-test-"));
+  const directory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "hearthside-json-test-"),
+  );
   try {
     await run(directory);
   } finally {

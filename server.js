@@ -32,7 +32,9 @@ app.use((error, request, response, next) => {
     return next(error);
   }
   if (error.type === "entity.parse.failed") {
-    return response.status(400).json({ error: "Request body must contain valid JSON." });
+    return response
+      .status(400)
+      .json({ error: "Request body must contain valid JSON." });
   }
   if (error.type === "entity.too.large") {
     return response.status(413).json({ error: "Request body is too large." });
@@ -42,10 +44,13 @@ app.use((error, request, response, next) => {
 });
 
 async function startServer() {
-  await Promise.all([bookRepository.initialize(), categoryRepository.initialize()]);
+  await Promise.all([
+    bookRepository.initialize(),
+    categoryRepository.initialize(),
+  ]);
 
   const server = app.listen(port, () => {
-    console.log(` "server.assignment" http://localhost:${port}`);
+    console.log(`Catalog server listening at http://localhost:${port}`);
   });
   server.once("error", (error) => {
     console.error("Could not start the catalog server:", error);

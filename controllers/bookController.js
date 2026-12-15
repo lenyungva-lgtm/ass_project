@@ -16,11 +16,13 @@ function createBookController(bookRepository) {
       const book = await bookRepository.add(validated.value);
       return response.status(201).json({
         book,
-        stats: Book.getStats(bookRepository.getAll())
+        stats: Book.getStats(bookRepository.getAll()),
       });
     } catch (error) {
       console.error("Could not save book record:", error);
-      return response.status(500).json({ error: "The book record could not be saved." });
+      return response
+        .status(500)
+        .json({ error: "The book record could not be saved." });
     }
   }
 
@@ -41,17 +43,22 @@ function createBookController(bookRepository) {
       }
       return response.json({
         book,
-        stats: Book.getStats(bookRepository.getAll())
+        stats: Book.getStats(bookRepository.getAll()),
       });
     } catch (error) {
       console.error("Could not update book record:", error);
-      return response.status(500).json({ error: "The book record could not be updated." });
+      return response
+        .status(500)
+        .json({ error: "The book record could not be updated." });
     }
   }
 
   async function deleteBook(request, response) {
     try {
-      const remove = bookRepository.remove || bookRepository.delete || bookRepository.deleteBook;
+      const remove =
+        bookRepository.remove ||
+        bookRepository.delete ||
+        bookRepository.deleteBook;
       if (typeof remove !== "function") {
         throw new Error("The book repository does not support deletion.");
       }
@@ -62,11 +69,13 @@ function createBookController(bookRepository) {
       return response.json({
         book: deleted,
         deleted,
-        stats: Book.getStats(bookRepository.getAll())
+        stats: Book.getStats(bookRepository.getAll()),
       });
     } catch (error) {
       console.error("Could not delete book record:", error);
-      return response.status(500).json({ error: "The book record could not be deleted." });
+      return response
+        .status(500)
+        .json({ error: "The book record could not be deleted." });
     }
   }
 
