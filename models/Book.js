@@ -75,7 +75,7 @@ class Book {
   static fromValidated(value, sequence = 0) {
     const { title, ...details } = value;
     return {
-      id: details.id,
+      id: randomUUID(),
       title,
       ...details,
       status:
