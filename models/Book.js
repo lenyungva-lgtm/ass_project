@@ -75,12 +75,12 @@ class Book {
   static fromValidated(value, sequence = 0) {
     const { title, ...details } = value;
     return {
-      id: randomUUID(),
+      id: details.id,
       title,
       ...details,
       status:
         details.copies === 0
-          ? "On loan"
+          ? "Out of stock"
           : details.copies === 1
             ? "Low stock"
             : "Available",
@@ -88,7 +88,7 @@ class Book {
       initials: title
         .split(/\s+/)
         .slice(0, 2)
-        .map((part) => part[0])
+        .map((part) => Array.from(part)[0])
         .join("")
         .toUpperCase(),
     };
@@ -98,7 +98,7 @@ class Book {
     return {
       totalTitles: records.length,
       availableCopies: records.reduce((total, book) => total + book.copies, 0),
-      onLoan: records.filter((book) => book.status === "On loan").length,
+      outOfStock: records.filter((book) => book.status === "Out of stock").length,
       needsAttention: records.filter((book) => book.status === "Low stock")
         .length,
     };
